@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devil-1 by dklAudio: circuit-modelled monophonic synthesizer</title>
+<meta name="description" content="A monophonic synthesizer modelled on a 1982 circuit, with its arpeggio and 100-step sequencer. App, VST3 and Audio Unit for Mac, VST3 for Windows.">
+<link rel="icon" href="assets/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dklaudio.github.io/devil-1/">
+<meta property="og:site_name" content="dklAudio">
+<meta property="og:title" content="Devil-1: circuit-modelled monophonic synthesizer">
+<meta property="og:description" content="A monophonic synthesizer modelled on a 1982 circuit, with its arpeggio and 100-step sequencer. App, VST3 and Audio Unit for Mac, VST3 for Windows.">
+<meta property="og:image" content="https://dklaudio.github.io/devil-1/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Devil-1 by dklAudio: a 3D render of the synthesizer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://dklaudio.github.io/devil-1/assets/og-image.jpg">
+<style>
+  :root {
+    --panel: #b4afad;   /* the silver panel */
+    --panel-2: #c9c7c3; /* the keys */
+    --ink: #1c1b1a;     /* the panel print */
+    --quiet: #393634;
+    --line: #7f7a76;
+    --black: #262524;   /* the black key bed */
+    --led: #ff3830;
+    --print: #b3261a;   /* the red print */
+    --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--panel); color: var(--ink);
+    font: 17px/1.55 var(--font); -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header { border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; letter-spacing: .02em; }
+  .brand img { width: 34px; height: 34px; border-radius: 50%; }
+  nav a { margin-left: 22px; text-decoration: none; color: var(--quiet); font-size: 15px; }
+  nav a:hover { color: var(--ink); }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; padding: 72px 0 24px;
+    background: radial-gradient(ellipse at 75% 0%, #3a1312 0%, transparent 60%); }
+  /* The whole photo, uncropped, under the headline. */
+  .hero-photo { display: block; width: min(1280px, 100%); height: auto; margin: 0 auto;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 90%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 90%, transparent 100%); }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero .wrap { display: grid; grid-template-columns: 1fr; }
+  .led {
+    display: inline-block; font: 700 15px/1 "SF Mono", Menlo, monospace; letter-spacing: .18em;
+    color: var(--led); background: #0f0505; border: 1px solid #2c0f0e; border-radius: 4px;
+    padding: 8px 12px; text-shadow: 0 0 8px rgba(255,56,48,.7);
+  }
+  h1 { font-size: clamp(38px, 5.4vw, 62px); line-height: 1.04; margin: 22px 0 18px; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--led); }
+  .lead { font-size: 20px; color: var(--quiet); max-width: 38em; margin: 0 0 32px; }
+  .install-dl { margin: 22px 0 12px; }
+  .install-dl + .meta { margin: 0 0 28px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 8px;
+    font-weight: 700; text-decoration: none; font-size: 17px; transition: transform .12s, background .12s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .download { background: var(--ink); color: var(--panel); }
+  .download:hover { background: #fff; }
+  .donate { background: var(--led); color: #fff; box-shadow: 0 0 24px rgba(255,56,48,.35); }
+  .donate:hover { background: #ff5049; }
+  .meta { margin-top: 16px; font-size: 14px; color: var(--quiet); }
+
+  /* Sections */
+  section { padding: 84px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 34px; margin: 0 0 12px; letter-spacing: -.01em; }
+  .sub { color: var(--quiet); margin: 0 0 44px; max-width: 40em; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--quiet); font-size: 15.5px; }
+  .card.hot { border-color: #5a1d1a; background: linear-gradient(180deg, #2a1514 0%, var(--panel-2) 100%); }
+  .card.hot h3 { font-size: 20px; }
+  .card .k { font: 700 12px/1 "SF Mono", Menlo, monospace; color: var(--led); letter-spacing: .12em; margin-bottom: 14px; display: block; }
+
+  /* Screenshots */
+  .stage { margin: 0; }
+  .stage img { display: block; width: 100%; height: auto; aspect-ratio: 2000 / 509; border-radius: 10px;
+    border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0,0,0,.45); transition: opacity .18s; }
+  .stage img.fading { opacity: .35; }
+  .stage figcaption { color: var(--quiet); font-size: 15px; margin-top: 12px; min-height: 1.5em; }
+  .stage figcaption b { color: var(--ink); font-weight: 600; }
+  .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; }
+  .thumb { padding: 0; border: 0; background: none; cursor: pointer; color: var(--quiet); font: 600 13px/1.3 var(--font); text-align: left; }
+  .thumb img { display: block; width: 100%; height: auto; border-radius: 8px; border: 2px solid var(--line);
+    opacity: .6; transition: opacity .2s, border-color .2s, transform .2s; }
+  .thumb span { display: block; margin-top: 8px; }
+  .thumb:hover img { opacity: .9; transform: translateY(-2px); }
+  .thumb[aria-current="true"] img { opacity: 1; border-color: var(--led); }
+  .thumb[aria-current="true"] span { color: var(--ink); }
+
+  /* Install */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
+  .steps li { list-style: none; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 24px; color: var(--quiet); font-size: 15.5px; }
+  .steps li::before { counter-increment: s; content: counter(s); display: block; font: 700 28px/1 var(--font); color: var(--ink); margin-bottom: 10px; }
+  .steps strong { color: var(--ink); }
+  .steps { padding: 0; margin: 0; }
+
+  /* Donate */
+  .support { text-align: center; background: radial-gradient(ellipse at 50% 0%, #2e1110 0%, transparent 65%); }
+  .support .sub { margin-left: auto; margin-right: auto; }
+  .heart { font-size: 40px; display: block; margin-bottom: 8px; }
+
+  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--quiet); font-size: 13px; }
+  footer .wrap { display: flex; gap: 24px; justify-content: space-between; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    .grid, .steps { grid-template-columns: 1fr; }
+    .thumbs { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .thumb span { display: none; }
+    nav a:not(.nav-donate) { display: none; }
+  }
+
+  /* Dark parts: header, the photo's backdrop, the black key bed and the footer. */
+  header, .hero, .support, footer { --ink: #f1efea; --quiet: #c6c2bb; --line: #57524e; color: var(--ink); }
+  header { background: #161616; }
+  .hero { background: linear-gradient(90deg, #161616 0%, #393634 48%, #5a5551 100%); }
+  .hero-photo { width: 100%; }
+  .support, footer { background: var(--black); }
+  .support .steps li { --ink: #1c1b1a; --quiet: #393634; --line: #111; }
+  .card, .steps li { border-radius: 5px; border-color: #4a4643; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 2px 5px rgba(0,0,0,.22); }
+  .card.hot { border-color: #4a4643; background: linear-gradient(180deg, #d6d4d0 0%, var(--panel-2) 100%); }
+  .card .k { display: table; background: var(--black); color: #f1efea; padding: 5px 8px; border-radius: 2px; }
+  .card.hot .k { color: #ff6a5c; }
+  .steps li::before { color: var(--print); }
+  .btn { border-radius: 5px; }
+  .donate { background: #d42a20; }
+  .donate:hover { background: #e2372c; }
+  .download { background: var(--black); color: #f1efea; }
+  .download:hover { background: #000; }
+  .stage img { border-color: #4a4643; border-radius: 6px; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+  .thumb img { border-color: #4a4643; border-radius: 5px; opacity: .75; }
+  .thumb[aria-current="true"] img { border-color: var(--print); }
+  .ghost { border: 1px solid #8a7b74; }
+  .ghost:hover { border-color: var(--quiet); }
+  .hero-photo { margin-top: -40px; }
+  @media (max-width: 860px) { .hero-photo { margin-top: 0; } }
+  .photo-band { background: #161616; border-top: 1px solid var(--line); }
+  .photo-band img { display: block; width: 100%; height: auto; }
+  /* Compare: hardware against the app */
+  #compare { padding: 56px 0; }
+  #compare .sub { margin-bottom: 24px; }
+  .ab { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .ab-col { position: relative; padding: 0; border: 1px solid #4a4643; border-radius: 6px; overflow: hidden; cursor: pointer;
+    background: #161616; color: #f1efea; font: inherit; text-align: left; aspect-ratio: 2000 / 982;
+    box-shadow: 0 14px 30px rgba(0,0,0,.35); transition: filter .25s, opacity .25s, border-color .25s; }
+  .ab-col img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ab-hw { background: radial-gradient(ellipse at 50% 35%, #7a1f19 0%, #2a0f0d 55%, #161616 100%); }
+  .ab-label { position: absolute; left: 16px; top: 16px; z-index: 1; font: 700 14px/1 "SF Mono", Menlo, monospace;
+    letter-spacing: .16em; color: #ff6a5c; background: #0f0505; border: 1px solid #2c0f0e; border-radius: 4px; padding: 8px 12px; }
+  .ab-hw .ab-big { position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+    font: 800 clamp(26px, 4vw, 46px)/1.05 var(--font); letter-spacing: -.01em; color: #ffb3a8; }
+  .ab-state { position: absolute; right: 16px; bottom: 14px; z-index: 1; font: 600 13px/1 var(--font); color: #f1efea;
+    opacity: 0; transition: opacity .2s; }
+  .ab.playing .ab-col { filter: grayscale(1); opacity: .6; }
+  .ab.playing .ab-col.on { filter: none; opacity: 1; border-color: var(--print); }
+  .ab.playing .ab-col.on .ab-state { opacity: 1; }
+  .ab-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
+  .ab-bar button { border: 0; cursor: pointer; font-family: var(--font); }
+  .ab-clip { padding: 10px 16px; border-radius: 5px; background: var(--panel-2); border: 1px solid #4a4643 !important;
+    font-weight: 600; font-size: 15px; color: var(--quiet); }
+  .ab-clip[aria-current="true"] { border-color: var(--print) !important; color: var(--ink); }
+  .ab-knobs { margin: 22px 0 0; }
+  .ab-knobs figcaption { color: var(--quiet); font-size: 15px; margin-bottom: 8px; }
+  .ab-strip { position: relative; max-width: 1160px; border: 1px solid #4a4643; border-radius: 6px; overflow: hidden; }
+  .ab-knobs img { display: block; width: 100%; height: auto; }
+  .ab-touch { display: none; }
+  @media (hover: none) { .ab-hover { display: none; } .ab-touch { display: inline; } }
+  .ab-hint { color: var(--quiet); font-size: 15px; }
+  @media (max-width: 860px) { .ab { gap: 10px; } .ab-col { aspect-ratio: 1 / 1; } .ab-label { left: 10px; top: 10px; font-size: 11px; padding: 6px 8px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/logo.png" alt="">dklAudio</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#compare">Compare</a>
+      <a href="#screenshots">Screenshots</a>
+      <a class="nav-donate" href="#install">Formats</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="led">DEVIL-1 · MONO SYNTH</span>
+        <h1>One voice, from the circuit.<br><em>Arpeggio and sequencer included.</em></h1>
+        <p class="lead">A monophonic synthesizer modelled block by block on a 1982 circuit, with its arpeggio, its 100-step sequencer, portamento and bender. For Mac as an app, VST3 and Audio Unit, and for Windows as VST3.</p>
+        <div class="ctas">
+          <a class="btn ghost" href="assets/Devil-1-Manual.pdf">Owner's manual (PDF)</a>
+        </div>
+      </div>
+    </div>
+    <img class="hero-photo" src="assets/devil1-render.jpg" alt="Devil-1, a grey monophonic synthesizer with sliders and a 32-key keyboard" width="2400" height="1350">
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>The sound comes from the circuit</h2>
+      <p class="sub">The waves, the filter's resonance and the envelope's curves all come from the modelled circuit itself, not from tricks layered on top.</p>
+      <div class="grid">
+        <div class="card hot"><span class="k">VOICE</span><h3>Modelled on the circuit</h3><p>One oscillator with pulse and sawtooth waves, a sub oscillator, noise, a 4-pole low-pass filter, an amplifier, an envelope and an LFO, each modelled on its part of the original circuit and tuned against recordings of a real unit.</p></div>
+        <div class="card hot"><span class="k">SEQUENCER</span><h3>100 steps</h3><p>Click Load and play the notes one at a time, with rests and ties. Play repeats the sequence at the LFO/CLK rate, and Key Transpose moves it to another key.</p></div>
+        <div class="card hot"><span class="k">ARPEGGIO</span><h3>Up, down, up and down</h3><p>Hold two or more keys and the arpeggio plays them in order of pitch. Hold, or the sustain pedal, keeps it running after you let go.</p></div>
+        <div class="card"><span class="k">MODULATION</span><h3>LFO and envelope</h3><p>The LFO gives triangle, square, random and noise to the pitch and the filter. Pulse width follows the LFO, the slider or the envelope, and the LFO can trigger the envelope.</p></div>
+        <div class="card"><span class="k">BENDER</span><h3>Bender and portamento</h3><p>The lever bends the pitch and the filter, each by its own slider; pushed forward it adds LFO. Portamento glides always, or only when notes overlap.</p></div>
+        <div class="card"><span class="k">CLOCK</span><h3>Follows your host's tempo</h3><p>In the plugins, the Clock parameter steps the sequencer and arpeggio on the host's beat, from quarter notes to thirty-second notes, with eighth-note triplets.</p></div>
+        <div class="card"><span class="k">MIDI</span><h3>Play it from your keyboard</h3><p>The sustain pedal holds notes and the mod wheel adds LFO. Right-click any control for MIDI learn, then move a controller.</p></div>
+        <div class="card"><span class="k">AUTOMATION</span><h3>Automate the sound</h3><p>Every control on the panel and the Clock can be automated from your host. The sequence, the key transpose and the MIDI learn assignments are saved with the project.</p></div>
+        <div class="card"><span class="k">STANDALONE</span><h3>Runs without a DAW</h3><p>The Mac app plays from MIDI or your computer keyboard, with its own audio and MIDI menus. It keeps the panel and the sequence when you quit.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="photo-band">
+    <img src="assets/devil1-panel-render.jpg" alt="Devil-1 close up: the modulator, oscillator, mixer, filter and envelope sliders, with the Play light lit" loading="lazy" width="2400" height="800">
+  </div>
+
+  <section id="compare">
+    <div class="wrap">
+      <h2>Hear it against the hardware</h2>
+      <p class="sub">The same notes and settings on a real unit and on Devil-1, at the same level, playing together. <span class="ab-hover">Press Play, then move the mouse over a side to hear it.</span><span class="ab-touch">Tap a side to hear it.</span></p>
+      <div class="ab" id="ab">
+        <button class="ab-col ab-app" type="button" data-side="app" aria-pressed="false">
+          <img src="assets/compare-app.jpg" alt="Devil-1" loading="lazy" width="1200" height="590">
+          <span class="ab-label">DEVIL-1</span><span class="ab-state">Playing</span>
+        </button>
+        <button class="ab-col ab-hw" type="button" data-side="hw" aria-pressed="false">
+          <span class="ab-label">REAL HARDWARE</span><span class="ab-big">Real<br>Hardware</span><span class="ab-state">Playing</span>
+        </button>
+      </div>
+      <figure class="ab-knobs" id="ab-knobs" hidden>
+        <figcaption>Knob positions for this clip</figcaption>
+        <div class="ab-strip"><img id="ab-knobs-img" alt="" width="1160" height="150"><span class="ab-turn" id="ab-turn" hidden></span></div>
+      </figure>
+      <div class="ab-bar">
+        <button class="btn donate" type="button" id="ab-play">Play</button>
+        <span id="ab-clips"></span>
+        <span class="ab-hint" id="ab-hint" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshots">
+    <div class="wrap">
+      <h2>See it</h2>
+      <p class="sub">The same panel in the app and in the plugins. Pick a picture below to see it here.</p>
+      <figure class="stage">
+        <img id="stage" src="assets/shots/panel.jpg" alt="Devil-1: The panel" width="2000" height="509">
+        <figcaption id="stage-caption"><b>The panel</b>: every slider, switch and button of the classic layout.</figcaption>
+      </figure>
+      <div class="thumbs">
+        <button class="thumb" type="button" data-full="assets/shots/panel.jpg" data-caption="&lt;b&gt;The panel&lt;/b&gt;: every slider, switch and button of the classic layout." aria-current="true"><img src="assets/shots/panel-small.jpg" alt="Devil-1: The panel" loading="lazy" width="900" height="229"><span>The panel</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/value.jpg" data-caption="&lt;b&gt;Value box&lt;/b&gt;: the name and value of a control while you change it."><img src="assets/shots/value-small.jpg" alt="Devil-1: Value box" loading="lazy" width="900" height="229"><span>Value box</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/learn.jpg" data-caption="&lt;b&gt;MIDI learn&lt;/b&gt;: right-click a control, then move a controller."><img src="assets/shots/learn-small.jpg" alt="Devil-1: MIDI learn" loading="lazy" width="900" height="229"><span>MIDI learn</span></button>
+        <button class="thumb" type="button" data-full="assets/shots/about.jpg" data-caption="&lt;b&gt;About&lt;/b&gt;: click the dklAudio logo to see the version."><img src="assets/shots/about-small.jpg" alt="Devil-1: About" loading="lazy" width="900" height="229"><span>About</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Formats</h2>
+      <p class="sub">A Mac app, a VST3 and an Audio Unit for Mac, and a VST3 for Windows. The plugins save every setting, the sequence and the MIDI learn assignments with your project.</p>
+      <p class="meta">Version 1.0.14 · Mac: Apple silicon, macOS 12+ for the plugins, macOS 13+ for the app · Windows: 64-bit, VST3 · <a href="assets/Devil-1-Manual.pdf">Owner's manual (PDF)</a></p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 dklAudio. All rights reserved.</div>
+    <div>Other product names may be trademarks of their owners; no affiliation or endorsement is implied.<br>VST is a registered trademark of Steinberg Media Technologies GmbH.</div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var stage = document.getElementById("stage"), caption = document.getElementById("stage-caption");
+    var thumbs = [].slice.call(document.querySelectorAll(".thumb"));
+    // Load the big pictures ahead, so switching is instant.
+    thumbs.forEach(function (t) { new Image().src = t.dataset.full; });
+    thumbs.forEach(function (thumb) {
+      thumb.addEventListener("click", function () {
+        if (thumb.getAttribute("aria-current") === "true") return;
+        thumbs.forEach(function (t) { t.removeAttribute("aria-current"); });
+        thumb.setAttribute("aria-current", "true");
+        stage.classList.add("fading");
+        var next = new Image();
+        next.onload = function () {
+          stage.src = thumb.dataset.full;
+          stage.alt = thumb.querySelector("img").alt;
+          caption.innerHTML = thumb.dataset.caption;
+          stage.classList.remove("fading");
+        };
+        next.src = thumb.dataset.full;
+      });
+    });
+  })();
+</script>
+<script>
+  // Hardware against the app: both play together in a loop, one is muted.
+  (function () {
+    // One entry per pair of recordings.
+    var CLIPS = [
+      { name: "Sawtooth", app: "assets/audio/1-app.flac", hw: "assets/audio/1-hw.flac" },
+      { name: "Saw, pulse and sub", app: "assets/audio/2-app.flac", hw: "assets/audio/2-hw.flac" },
+      { name: "Thin pulse", app: "assets/audio/3-app.flac", hw: "assets/audio/3-hw.flac" },
+      { name: "Filter envelope", app: "assets/audio/4-app.flac", hw: "assets/audio/4-hw.flac" },
+      { name: "Decay", app: "assets/audio/5-app.flac", hw: "assets/audio/5-hw.flac" }
+    ];
+    var FADE = 0.03; // seconds
+    var box = document.getElementById("ab"), play = document.getElementById("ab-play");
+    var hint = document.getElementById("ab-hint"), clipBox = document.getElementById("ab-clips");
+    var cols = [].slice.call(box.querySelectorAll(".ab-col"));
+    var ctx = null, cache = {}, nodes = null, side = "app", clip = 0, token = 0;
+
+    function load(url) {
+      if (!cache[url]) cache[url] = fetch(url).then(function (r) {
+        if (!r.ok) throw new Error(url); return r.arrayBuffer();
+      }).then(function (b) { return ctx.decodeAudioData(b); });
+      return cache[url];
+    }
+    var knobs = document.getElementById("ab-knobs"), knobsImg = document.getElementById("ab-knobs-img");
+    var turn = document.getElementById("ab-turn"), raf = 0;
+    function turnTo(v) {
+      var f = Math.round(Math.max(0, Math.min(1, v)) * 127);
+      turn.style.backgroundPosition = (f % 16) / 15 * 100 + "% " + (f >> 4) / 7 * 100 + "%";
+    }
+    function sweepStep() {
+      raf = 0;
+      var c = CLIPS[clip];
+      if (!nodes || !c.sweep) return;
+      var t = Math.max(0, ctx.currentTime - nodes.at) % nodes.len / nodes.len * c.sweep.beats, p = c.sweep.points, v = p[p.length - 1][1];
+      for (var i = 1; i < p.length; i++) if (t < p[i][0]) { v = p[i - 1][1] + (p[i][1] - p[i - 1][1]) * (t - p[i - 1][0]) / (p[i][0] - p[i - 1][0]); break; }
+      turnTo(v);
+      raf = requestAnimationFrame(sweepStep);
+    }
+    function showKnobs() {
+      var c = CLIPS[clip];
+      knobs.hidden = !c.knobs;
+      if (!c.knobs) return;
+      // While the hardware side plays, the picture carries a REAL label in place of the logo.
+      var real = !!nodes && side === "hw", src = c.knobs + (real ? "-hw.jpg" : "-app.jpg");
+      if (knobsImg.getAttribute("src") !== src) knobsImg.src = src;
+      knobsImg.alt = (real ? "Hardware" : "Devil-1") + " knob positions for " + c.name;
+      turn.hidden = !c.sweep;
+      if (c.sweep) { turnTo(c.sweep.points[0][1]); if (nodes && !raf) raf = requestAnimationFrame(sweepStep); }
+    }
+    function show() {
+      cols.forEach(function (c) {
+        var on = !!nodes && c.dataset.side === side;
+        c.classList.toggle("on", on); c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      box.classList.toggle("playing", !!nodes);
+      play.textContent = nodes ? "Stop" : "Play";
+      showKnobs();
+    }
+    function listen(s) {
+      side = s;
+      if (nodes) ["app", "hw"].forEach(function (k) {
+        var g = nodes[k].gain.gain, t = ctx.currentTime;
+        g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+        g.linearRampToValueAtTime(k === side ? 1 : 0, t + FADE);
+      });
+      show();
+    }
+    function stop() {
+      token++;
+      if (nodes) ["app", "hw"].forEach(function (k) { try { nodes[k].src.stop(); } catch (e) {} nodes[k].gain.disconnect(); });
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      nodes = null; hint.textContent = ""; show();
+    }
+    function start() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { hint.textContent = "This browser cannot play the comparison."; return; }
+      if (!ctx) ctx = new AC();
+      ctx.resume();
+      var mine = ++token, c = CLIPS[clip];
+      hint.textContent = "Loading…";
+      Promise.all([load(c.app), load(c.hw)]).then(function (bufs) {
+        if (mine !== token) return;
+        var len = Math.min(bufs[0].duration, bufs[1].duration), at = ctx.currentTime + 0.05;
+        nodes = { at: at, len: len };
+        ["app", "hw"].forEach(function (k, i) {
+          var src = ctx.createBufferSource(), gain = ctx.createGain();
+          src.buffer = bufs[i]; src.loop = true; src.loopStart = 0; src.loopEnd = len;
+          gain.gain.value = k === side ? 1 : 0;
+          src.connect(gain); gain.connect(ctx.destination); src.start(at);
+          nodes[k] = { src: src, gain: gain };
+        });
+        hint.textContent = ""; show();
+      }).catch(function () { if (mine === token) { hint.textContent = "The audio could not be loaded."; } });
+    }
+    play.addEventListener("click", function () { if (nodes) stop(); else start(); });
+    cols.forEach(function (c) {
+      // Mouse: moving over a side switches to it. Touch and keyboard: a tap or Enter does, and starts playback.
+      c.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") listen(c.dataset.side); });
+      c.addEventListener("click", function () { listen(c.dataset.side); if (!nodes) start(); });
+    });
+    if (CLIPS.length > 1) CLIPS.forEach(function (c, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "ab-clip"; b.textContent = c.name;
+      if (i === 0) b.setAttribute("aria-current", "true");
+      b.addEventListener("click", function () {
+        if (i === clip) return;
+        [].forEach.call(clipBox.children, function (x) { x.removeAttribute("aria-current"); });
+        b.setAttribute("aria-current", "true");
+        var was = !!nodes; stop(); clip = i; showKnobs(); if (was) start();
+      });
+      clipBox.appendChild(b); clipBox.appendChild(document.createTextNode(" "));
+    });
+    CLIPS.forEach(function (c) { if (c.knobs) ["-app.jpg", "-hw.jpg"].forEach(function (e) { new Image().src = c.knobs + e; }); });
+    show();
+  })();
+</script>
+</body>
+</html>
